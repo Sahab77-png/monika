@@ -1,4 +1,4 @@
-import 'package:flutter/meterial.da'
+import 'package:material_ui/material_ui.dart' hide GlobalMaterialLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:monika/core/theme/app_theme.dart';
 import 'package:monika/presentation/screens/onboarding_screen.dart';
@@ -11,11 +11,10 @@ class MonikaApp extends StatelessWidget {
     return MaterialApp(
       title: 'Monika',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.lightTheme as dynamic,
       localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        
       ],
       supportedLocales: const [
         Locale('as', 'IN'),

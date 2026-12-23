@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:monika/core/constants/app_strings.dart';
 import 'package:monika/core/theme/app_theme.dart';
 import 'package:monika/data/models/message.dart';
