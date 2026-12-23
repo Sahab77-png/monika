@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 name: Flutter Web Deploy
 
 on:
@@ -38,3 +39,6 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy build/web --project-name=monika
+=======
+#
+>>>>>>> 9de74aa45119cb42185282be116cfcb5d8dbfb6e
