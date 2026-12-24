@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:monika/core/constants/app_strings.dart';
-import 'package:monika/core/theme/app_theme.dart';
-import 'package:monika/presentation/screens/conversation_screen.dart';
+import 'package:monika/lib/core/constants/app_strings.dart';
+import 'package:monika/lib/core/theme/app_theme.dart';
+import 'package:monika/lib/presentation/screens/conversation_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});

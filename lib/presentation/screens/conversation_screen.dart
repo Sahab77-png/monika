@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
-import 'package:monika/core/constants/app_strings.dart';
-import 'package:monika/core/theme/app_theme.dart';
-import 'package:monika/data/models/message.dart';
+import 'package:monika/lib/core/constants/app_strings.dart';
+import 'package:monika/lib/core/theme/app_theme.dart';
+import 'package:monika/lib/data/models/message.dart';
 
 class ConversationScreen extends StatefulWidget {
   const ConversationScreen({super.key});
