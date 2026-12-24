@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide GlobalMaterialLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:monika/lib/core/theme/app_theme.dart';
-import 'package:monika/lib/presentation/screens/onboarding_screen.dart';
+import 'package:monika/core/theme/app_theme.dart';
+import 'package:monika/presentation/screens/onboarding_screen.dart';
 
 class MonikaApp extends StatelessWidget {
   const MonikaApp({super.key});

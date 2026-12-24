@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
-import 'package:monika/lib/core/constants/app_strings.dart';
-import 'package:monika/lib/core/theme/app_theme.dart';
-import 'package:monika/lib/data/models/message.dart';
+import 'package:monika/core/constants/app_strings.dart';
+import 'package:monika/core/theme/app_theme.dart';
+import 'package:monika/data/models/message.dart';
+import 'package:monika/data/services/conversation_engine.dart';
 
 class ConversationScreen extends StatefulWidget {
   const ConversationScreen({super.key});
@@ -14,9 +15,13 @@ class ConversationScreen extends StatefulWidget {
 class _ConversationScreenState extends State<ConversationScreen> {
   final List<Message> _messages = [];
   final TextEditingController _controller = TextEditingController();
+  final ConversationEngine _engine = ConversationEngine();
+
   Timer? _timer;
+  Timer? _aiTimer;
   int _remainingSeconds = 20 * 60;
   bool _isActive = true;
+  bool _isAiTyping = false;
 
   @override
   void initState() {
@@ -50,18 +55,37 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   void _send() {
     final text = _controller.text.trim();
-    if (text.isEmpty || !_isActive) return;
+    if (text.isEmpty || !_isActive || _isAiTyping) return;
     _addMessage(AppStrings.senderUser, text);
     _controller.clear();
-    Future.delayed(const Duration(seconds: 1), () {
+
+    final elapsed = 20 * 60 - _remainingSeconds;
+    final replies = _engine.respond(text, elapsed);
+
+    _aiTimer?.cancel();
+    setState(() => _isAiTyping = true);
+
+    // প্ৰথম AI ৰ উত্তৰ
+    _aiTimer = Timer(const Duration(milliseconds: 900), () {
       if (!mounted || !_isActive) return;
-      _addMessage(AppStrings.senderMonika, AppStrings.monikaFollowUp);
+      _addMessage(replies[0].sender, replies[0].text);
+
+      // দ্বিতীয় AI ৰ পালপালক উত্তৰ
+      _aiTimer = Timer(const Duration(milliseconds: 1100), () {
+        if (!mounted || !_isActive) return;
+        _addMessage(replies[1].sender, replies[1].text);
+        if (mounted) setState(() => _isAiTyping = false);
+      });
     });
   }
 
   void _endConversation() {
     if (!_isActive) return;
-    setState(() => _isActive = false);
+    _aiTimer?.cancel();
+    setState(() {
+      _isActive = false;
+      _isAiTyping = false;
+    });
     _addMessage(AppStrings.senderManik, AppStrings.farewellManik1);
     _addMessage(AppStrings.senderMonika, AppStrings.farewellMonika1);
     _addMessage(AppStrings.senderManik, AppStrings.farewellManik2);
@@ -82,6 +106,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   void dispose() {
     _isActive = false;
     _timer?.cancel();
+    _aiTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -200,7 +225,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           ),
           const SizedBox(width: 8),
           IconButton(
-            onPressed: _send,
+            onPressed: _isAiTyping ? null : _send,
             icon: const Icon(Icons.send),
             style: IconButton.styleFrom(
               backgroundColor: AppTheme.primaryColor,
