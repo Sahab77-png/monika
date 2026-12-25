@@ -53,6 +53,7 @@ class AppStrings {
   static const String startConversation = 'কথোপকথন আৰম্ভ কৰক';
   static const String sendButton = 'পঠিয়াওক';
   static const String goodbye = 'বিদায়';
+  static const String endButton = 'শেষ';
 
   // ─────────────────────────────────────────────
   // Conversation
@@ -68,6 +69,14 @@ class AppStrings {
   static const String monikaFollowUp =
       'মই বুজি পাওঁ। আপুনি অধিক ক\'ব বিচাৰে নে?';
 
+  static const List<String> quickReplies = [
+    'দুখত আছো',
+    'একাকী লাগিছে',
+    'ভাল লাগিছে',
+    'সহায় বিচাৰো',
+    'ধন্যবাদ',
+  ];
+
   // ─────────────────────────────────────────────
   // Farewell (SAHOJOGITA / SAMATA call to action)
   // ─────────────────────────────────────────────
@@ -82,6 +91,23 @@ class AppStrings {
 
   static const String farewellBoth =
       'বিদায়! সহযোগীতালৈ স্বাগতম। প্ৰতিটো মানৱ জীৱন মৰ্যদাপূৰ্ণ হওক।';
+
+  // ─────────────────────────────────────────────
+  // Farewell Screen (Feedback & Real-world action)
+  // ─────────────────────────────────────────────
+  static const String farewellAppBarTitle = 'বিদায় আৰু সহযোগিতা';
+  static const String farewellThanksTitle = 'ধন্যবাদ আপোনাৰ সময়ৰ বাবে';
+  static const String realWorldPrompt =
+      'এতিয়া বাস্তৱ জীৱনত এটা সৰু পদক্ষেপ বাছনি কৰক:';
+  static const String trustRatingLabel =
+      'এই কথোপকথনৰ পিছত আপোনাৰ Basic Trust অনুভূতি:';
+  static const String feedbackPrompt =
+      'সমালোচনা, correction, পৰামৰ্শ বা অভিজ্ঞতা লিখক:';
+  static const String feedbackHint = 'আপোনাৰ মন্তব্য ইয়াত লিখক...';
+  static const String copyFeedback = 'Feedback কপি কৰক';
+  static const String restartButton = 'পুনৰ আৰম্ভ কৰক';
+  static const String sahoyogitaConnectNote =
+      'Sahoyogita (social media app) ৰ সৈতে সংযোগ কৰি আপোনাৰ সহযোগিতাৰ কাহিনী ভাগ কৰিব পাৰে।';
 
   // ─────────────────────────────────────────────
   // 17 Points (reference)

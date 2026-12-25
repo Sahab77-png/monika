@@ -33,7 +33,7 @@ jobs:
         continue-on-error: true
 
       - name: Build Web
-        run: flutter build web --release
+        run: flutter build web --release --dart-define=OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}
 
       - name: Create Cloudflare Pages project if not exists
         run: npx wrangler pages project create monika --production-branch=main || true
