@@ -36,7 +36,7 @@ jobs:
         run: flutter build web --release --dart-define=OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}
 
       - name: Create Cloudflare Pages project if not exists
-        run: npx wrangler pages project create monika --production-branch=main || true
+        run: npx wrangler pages project create sahojogita-monika --production-branch=main || true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -46,4 +46,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy build/web --project-name=monika
+          command: pages deploy build/web --project-name=sahojogita-monika
