@@ -7,6 +7,9 @@ class AppStrings {
   static const String senderMonika = 'monika';
   static const String senderBoth = 'both';
 
+  static const String welcomeMessage =
+    'SAHOJOGITA SOCIAL SYSTEM লৈ স্বাগতম, ইয়াক SAMATA SOLUTION ৰ জৰিয়তে প্ৰয়োগ কৰক, সমালোচনা কৰক, শুধৰনী কৰক, উন্নত কৰক, Dynamic ৰাখক।';
+
   // ─────────────────────────────────────────────
   // MONIKA Acronym
   // ─────────────────────────────────────────────
