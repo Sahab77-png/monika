@@ -40,6 +40,7 @@ dependencies:
   cupertino_ui: ^1.1.8
 
   http: any
+  flutter_riverpod: ^3.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
