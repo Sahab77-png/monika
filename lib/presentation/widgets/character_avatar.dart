@@ -25,11 +25,11 @@ class CharacterAvatar extends StatelessWidget {
     if (isManik) {
       bg = AppTheme.manikColor;
       emoji = '👨';
-      assetPath = 'assets/images/manik.png';
+      assetPath = 'assets/images/manik.jpeg';
     } else if (isMonika) {
       bg = AppTheme.monikaColor;
       emoji = '👩';
-      assetPath = 'assets/images/monika.png';
+      assetPath = 'assets/images/monika.jpeg';
     } else if (isBoth) {
       bg = AppTheme.bothColor;
       emoji = '👫';
