@@ -119,7 +119,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       child: Image.asset(
                         'assets/images/monika_full.jpeg',
                         fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const Text(
+                        errorBuilder: (context, error, stackTrace) => const Text(
                           '👩',
                           style: TextStyle(fontSize: 120),
                         ),

@@ -48,7 +48,7 @@ class CharacterAvatar extends StatelessWidget {
                 width: radius * 2,
                 height: radius * 2,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Text(
+                errorBuilder: (context, error, stackTrace) => Text(
                   emoji,
                   style: TextStyle(fontSize: radius * 1.1),
                 ),

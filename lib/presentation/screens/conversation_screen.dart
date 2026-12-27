@@ -193,7 +193,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: AppStrings.quickReplies.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final reply = AppStrings.quickReplies[index];
           return ActionChip(
