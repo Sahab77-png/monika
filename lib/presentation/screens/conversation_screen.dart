@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:monika/core/constants/app_strings.dart';
 import 'package:monika/core/theme/app_theme.dart';
@@ -18,18 +19,56 @@ class _ConversationScreenState extends State<ConversationScreen> {
   final List<Message> _messages = [];
   final TextEditingController _controller = TextEditingController();
   final ConversationEngine _engine = ConversationEngine();
+  final FlutterTts _tts = FlutterTts();
 
   Timer? _timer;
   int _remainingSeconds = 20 * 60;
   bool _isActive = true;
   bool _isAiTyping = false;
+  bool _voiceEnabled = true;
+  bool _ttsReady = false;
 
   @override
   void initState() {
     super.initState();
+    _initTts();
     _addMessage(AppStrings.senderMonika, AppStrings.monikaOpening);
-    _addMessage(AppStrings.senderManik, AppStrings.manikOpening);
     _startTimer();
+  }
+
+  Future<void> _initTts() async {
+    try {
+      await _tts.setLanguage('as-IN');
+      await _tts.setSpeechRate(0.45);
+      await _tts.setVolume(1.0);
+      await _tts.setPitch(1.2);
+      _ttsReady = true;
+    } catch (_) {
+      try {
+        await _tts.setLanguage('en-US');
+        _ttsReady = true;
+      } catch (_) {
+        _ttsReady = false;
+      }
+    }
+  }
+
+  Future<void> _speak(String sender, String text) async {
+    if (!_voiceEnabled || !_ttsReady) return;
+    if (sender == AppStrings.senderUser) return;
+    try {
+      await _tts.stop();
+      await _tts.speak(text);
+    } catch (_) {}
+  }
+
+  Future<void> _toggleVoice() async {
+    setState(() => _voiceEnabled = !_voiceEnabled);
+    if (!_voiceEnabled) {
+      await _tts.stop();
+    } else if (!_ttsReady) {
+      await _initTts();
+    }
   }
 
   void _startTimer() {
@@ -52,6 +91,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     setState(() {
       _messages.add(Message.create(sender: sender, text: text));
     });
+    _speak(sender, text);
   }
 
   Future<void> _sendText(String raw) async {
@@ -65,15 +105,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final replies = await _engine.respond(
       history: List<Message>.from(_messages),
       elapsedSeconds: elapsed,
+      langCode: 'as',
     );
 
     if (!mounted || !_isActive) return;
 
     _addMessage(replies[0].sender, replies[0].text);
-    await Future.delayed(const Duration(milliseconds: 1100));
-    if (!mounted || !_isActive) return;
-
-    _addMessage(replies[1].sender, replies[1].text);
     if (mounted) setState(() => _isAiTyping = false);
   }
 
@@ -91,10 +128,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _isAiTyping = false;
     });
 
-    _addMessage(AppStrings.senderManik, AppStrings.farewellManik1);
     _addMessage(AppStrings.senderMonika, AppStrings.farewellMonika1);
-    _addMessage(AppStrings.senderManik, AppStrings.farewellManik2);
-    _addMessage(AppStrings.senderBoth, AppStrings.farewellBoth);
+    _addMessage(AppStrings.senderMonika, AppStrings.farewellMonika2);
+    _addMessage(AppStrings.senderMonika, AppStrings.farewellBoth);
 
     Future.delayed(const Duration(seconds: 4), () {
       if (!mounted) return;
@@ -107,9 +143,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   String _displayName(String sender) {
-    if (sender == AppStrings.senderManik) return AppStrings.manikName;
     if (sender == AppStrings.senderMonika) return AppStrings.monikaName;
-    if (sender == AppStrings.senderBoth) return AppStrings.bothName;
     return '';
   }
 
@@ -120,6 +154,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   void dispose() {
     _isActive = false;
     _timer?.cancel();
+    _tts.stop();
     _controller.dispose();
     super.dispose();
   }
@@ -130,6 +165,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
       appBar: AppBar(
         title: const Text('Monika'),
         actions: [
+          IconButton(
+            onPressed: _toggleVoice,
+            icon: Icon(
+              _voiceEnabled ? Icons.volume_up : Icons.volume_off,
+              color: Colors.white,
+            ),
+          ),
           if (_isActive)
             TextButton(
               onPressed: _endConversation,
@@ -178,7 +220,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           CharacterAvatar(sender: AppStrings.senderMonika, radius: 14),
           SizedBox(width: 8),
           Text(
-            'মানিক আৰু মনিকা ভাবি আছে...',
+            'Monika is thinking...',
             style: TextStyle(fontSize: 13, color: Colors.black54),
           ),
         ],
@@ -208,19 +250,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   Widget _buildBubble(Message m) {
     final isUser = m.sender == AppStrings.senderUser;
-    final isManik = m.sender == AppStrings.senderManik;
-    final isMonika = m.sender == AppStrings.senderMonika;
-
-    Color color;
-    if (isUser) {
-      color = AppTheme.primaryColor;
-    } else if (isManik) {
-      color = AppTheme.manikColor;
-    } else if (isMonika) {
-      color = AppTheme.monikaColor;
-    } else {
-      color = AppTheme.bothColor;
-    }
+    final color = isUser ? AppTheme.primaryColor : AppTheme.monikaColor;
 
     final bubble = Container(
       margin: const EdgeInsets.symmetric(vertical: 6),

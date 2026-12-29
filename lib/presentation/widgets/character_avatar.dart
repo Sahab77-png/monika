@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:monika/core/constants/app_strings.dart';
 import 'package:monika/core/theme/app_theme.dart';
 
 class CharacterAvatar extends StatelessWidget {
@@ -12,11 +11,12 @@ class CharacterAvatar extends StatelessWidget {
     this.radius = 18,
   });
 
+  bool get isBoth => sender.toLowerCase() == 'both';
+
   @override
   Widget build(BuildContext context) {
-    final isManik = sender == AppStrings.senderManik;
-    final isMonika = sender == AppStrings.senderMonika;
-    final isBoth = sender == AppStrings.senderBoth;
+    final isManik = sender.toLowerCase() == 'manik';
+    final isMonika = sender.toLowerCase() == 'monika';
 
     Color bg;
     String emoji;

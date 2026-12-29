@@ -3,12 +3,13 @@ class AppStrings {
   // Sender IDs (for logic — never localize)
   // ─────────────────────────────────────────────
   static const String senderUser = 'user';
-  static const String senderManik = 'manik';
   static const String senderMonika = 'monika';
-  static const String senderBoth = 'both';
 
+  // ─────────────────────────────────────────────
+  // Welcome message
+  // ─────────────────────────────────────────────
   static const String welcomeMessage =
-    'SAHOJOGITA SOCIAL SYSTEM লৈ স্বাগতম, ইয়াক SAMATA SOLUTION ৰ জৰিয়তে প্ৰয়োগ কৰক, সমালোচনা কৰক, শুধৰনী কৰক, উন্নত কৰক, Dynamic ৰাখক।';
+      'SAHOJOGITA SOCIAL SYSTEM লৈ স্বাগতম, ইয়াক SAMATA SOLUTION ৰ জৰিয়তে প্ৰয়োগ কৰক, সমালোচনা কৰক, শুধৰনী কৰক, উন্নত কৰক, Dynamic ৰাখক।';
 
   // ─────────────────────────────────────────────
   // MONIKA Acronym
@@ -44,9 +45,7 @@ class AppStrings {
   // ─────────────────────────────────────────────
   // Character display names (localize)
   // ─────────────────────────────────────────────
-  static const String manikName = 'মানিক';
   static const String monikaName = 'মনিকা';
-  static const String bothName = 'মানিক আৰু মনিকা';
 
   // ─────────────────────────────────────────────
   // Buttons
@@ -66,11 +65,10 @@ class AppStrings {
   static const String monikaOpening =
       'নমস্কাৰ! মই মনিকা। আজি আপুনি কেনে অনুভৱ কৰিছে?';
 
-  static const String manikOpening =
-      'মই মানিক। আপোনাৰ কথা শুনিবলৈ আমি দুয়ো ইয়াত আছোঁ।';
-
   static const String monikaFollowUp =
       'মই বুজি পাওঁ। আপুনি অধিক ক\'ব বিচাৰে নে?';
+
+  static const String typingIndicator = 'মনিকা ভাবি আছে...';
 
   static const List<String> quickReplies = [
     'দুখত আছো',
@@ -83,13 +81,13 @@ class AppStrings {
   // ─────────────────────────────────────────────
   // Farewell (SAHOJOGITA / SAMATA call to action)
   // ─────────────────────────────────────────────
-  static const String farewellManik1 =
+  static const String farewellMonika1 =
       'আপোনালোকে যাতে মৰ্যদাপূৰ্ণ জীৱন অতিবাহিত কৰিব পাৰে, তাৰ বাবে আমি SAHOJOGITA SOCIAL SYSTEM আৰু SAMATA SOLUTION develop কৰিছো।';
 
-  static const String farewellMonika1 =
+  static const String farewellMonika2 =
       'ইয়াক সমালোচনা কৰক, correction কৰক, পৰামৰ্শ দিয়ক, আৰু ইয়াক implement কৰক।';
 
-  static const String farewellManik2 =
+  static const String farewellMonika3 =
       'Sahoyogita ইয়াক প্ৰচাৰ কৰিবলৈ এটা social media app।';
 
   static const String farewellBoth =

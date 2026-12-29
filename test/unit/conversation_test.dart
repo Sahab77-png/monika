@@ -35,9 +35,8 @@ void main() {
     });
 
     test('Sender IDs are distinct', () {
-      expect(AppStrings.senderUser, isNot(AppStrings.senderManik));
-      expect(AppStrings.senderManik, isNot(AppStrings.senderMonika));
-      expect(AppStrings.senderMonika, isNot(AppStrings.senderBoth));
+      expect(AppStrings.senderMonika, isNotEmpty);
+      expect(AppStrings.senderUser, isNot(AppStrings.senderMonika));
     });
   });
 }

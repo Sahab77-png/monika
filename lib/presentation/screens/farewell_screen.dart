@@ -68,9 +68,7 @@ Feedback/Critique: ${feedbackText.isEmpty ? '(কোনো মন্তব্য
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: const [
-                CharacterAvatar(sender: AppStrings.senderManik, radius: 24),
-                SizedBox(width: 12),
-                CharacterAvatar(sender: AppStrings.senderMonika, radius: 24),
+                CharacterAvatar(sender: AppStrings.senderMonika, radius: 28),
               ],
             ),
             const SizedBox(height: 16),
@@ -85,19 +83,19 @@ Feedback/Critique: ${feedbackText.isEmpty ? '(কোনো মন্তব্য
             ),
             const SizedBox(height: 12),
             const Text(
-              AppStrings.farewellManik1,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, height: 1.5),
-            ),
-            const SizedBox(height: 8),
-            const Text(
               AppStrings.farewellMonika1,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15, height: 1.5),
             ),
             const SizedBox(height: 8),
             const Text(
-              AppStrings.farewellManik2,
+              AppStrings.farewellMonika2,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15, height: 1.5),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              AppStrings.farewellMonika3,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
