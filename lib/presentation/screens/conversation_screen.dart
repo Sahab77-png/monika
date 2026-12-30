@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:monika/core/constants/app_strings.dart';
+import 'package:monika/core/localization/app_locale.dart';
 import 'package:monika/core/theme/app_theme.dart';
 import 'package:monika/data/models/message.dart';
 import 'package:monika/data/services/conversation_engine.dart';
@@ -32,13 +33,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
   void initState() {
     super.initState();
     _initTts();
-    _addMessage(AppStrings.senderMonika, AppStrings.monikaOpening);
+    _addMessage(AppStrings.senderMonika, AppLocale.t('monikaOpening'));
     _startTimer();
   }
 
   Future<void> _initTts() async {
     try {
-      await _tts.setLanguage('as-IN');
+      await _tts.setLanguage(_ttsLangCode());
       await _tts.setSpeechRate(0.45);
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.2);
@@ -50,6 +51,35 @@ class _ConversationScreenState extends State<ConversationScreen> {
       } catch (_) {
         _ttsReady = false;
       }
+    }
+  }
+
+  String _ttsLangCode() {
+    switch (AppLocale.currentLang) {
+      case 'as':
+        return 'as-IN';
+      case 'bn':
+        return 'bn-IN';
+      case 'hi':
+        return 'hi-IN';
+      case 'ar':
+        return 'ar-SA';
+      case 'ml':
+        return 'ml-IN';
+      case 'sv':
+        return 'sv-SE';
+      case 'sw':
+        return 'sw-KE';
+      case 'ru':
+        return 'ru-RU';
+      case 'fr':
+        return 'fr-FR';
+      case 'ur':
+        return 'ur-PK';
+      case 'es':
+        return 'es-ES';
+      default:
+        return 'en-US';
     }
   }
 
@@ -105,7 +135,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final replies = await _engine.respond(
       history: List<Message>.from(_messages),
       elapsedSeconds: elapsed,
-      langCode: 'as',
+      langCode: AppLocale.currentLang,
     );
 
     if (!mounted || !_isActive) return;
@@ -128,9 +158,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _isAiTyping = false;
     });
 
-    _addMessage(AppStrings.senderMonika, AppStrings.farewellMonika1);
-    _addMessage(AppStrings.senderMonika, AppStrings.farewellMonika2);
-    _addMessage(AppStrings.senderMonika, AppStrings.farewellBoth);
+    _addMessage(AppStrings.senderMonika, AppLocale.t('farewellMonika1'));
+    _addMessage(AppStrings.senderMonika, AppLocale.t('farewellMonika2'));
+    _addMessage(AppStrings.senderMonika, AppLocale.t('farewellBoth'));
 
     Future.delayed(const Duration(seconds: 4), () {
       if (!mounted) return;
@@ -143,7 +173,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   String _displayName(String sender) {
-    if (sender == AppStrings.senderMonika) return AppStrings.monikaName;
+    if (sender == AppStrings.senderMonika) return AppLocale.t('monikaName');
     return '';
   }
 
@@ -163,7 +193,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Monika'),
+        title: Text(AppLocale.t('monikaName')),
         actions: [
           IconButton(
             onPressed: _toggleVoice,
@@ -175,9 +205,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
           if (_isActive)
             TextButton(
               onPressed: _endConversation,
-              child: const Text(
-                AppStrings.endButton,
-                style: TextStyle(color: Colors.white),
+              child: Text(
+                AppLocale.t('endButton'),
+                style: const TextStyle(color: Colors.white),
               ),
             ),
           Padding(
@@ -216,12 +246,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Row(
-        children: const [
-          CharacterAvatar(sender: AppStrings.senderMonika, radius: 14),
-          SizedBox(width: 8),
+        children: [
+          const CharacterAvatar(sender: AppStrings.senderMonika, radius: 14),
+          const SizedBox(width: 8),
           Text(
-            'Monika is thinking...',
-            style: TextStyle(fontSize: 13, color: Colors.black54),
+            AppLocale.t('typingIndicator'),
+            style: const TextStyle(fontSize: 13, color: Colors.black54),
           ),
         ],
       ),
@@ -229,15 +259,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Widget _buildQuickReplies() {
+    final quickReplies = AppLocale.quickReplies;
     return Container(
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: AppStrings.quickReplies.length,
+        itemCount: quickReplies.length,
         separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final reply = AppStrings.quickReplies[index];
+          final reply = quickReplies[index];
           return ActionChip(
             label: Text(reply),
             backgroundColor: AppTheme.surfaceColor,
@@ -311,7 +342,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
             child: TextField(
               controller: _controller,
               decoration: InputDecoration(
-                hintText: AppStrings.inputHint,
+                hintText: AppLocale.t('inputHint'),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide.none,

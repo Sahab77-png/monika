@@ -1,4 +1,5 @@
 import 'package:monika/core/constants/app_strings.dart';
+import 'package:monika/core/localization/app_locale.dart';
 import 'package:monika/data/models/message.dart';
 import 'package:monika/data/services/llm_service.dart';
 
@@ -25,6 +26,20 @@ class ConversationEngine {
       ),
     );
 
+    final text = lastUser.text.trim();
+
+    // ১. Script-based reply (নিৰ্দিষ্ট প্ৰশ্ন/intent ৰ বাবে)
+    final scriptKey = _scriptKeyFor(text);
+    if (scriptKey != null) {
+      return [
+        AiReply(
+          sender: AppStrings.senderMonika,
+          text: AppLocale.t(scriptKey),
+        ),
+      ];
+    }
+
+    // ২. LLM (OpenRouter) — মুকলি প্ৰশ্নৰ বাবে
     final recent = history.length > 12
         ? history.sublist(history.length - 12)
         : history;
@@ -48,17 +63,131 @@ class ConversationEngine {
       ];
     }
 
-    // Offline fallback — single Monika
-    final text = lastUser.text;
+    // ৩. Offline fallback
     final intent = _detectIntent(text);
     final phase = _phaseFor(elapsedSeconds);
 
     return [
       AiReply(
         sender: AppStrings.senderMonika,
-        text: _replyFor(phase: phase, intent: intent),
+        text: _fallbackReply(phase: phase, intent: intent),
       ),
     ];
+  }
+
+  // ─────────────────────────────────────────────
+  // Script detection
+  // ─────────────────────────────────────────────
+  String? _scriptKeyFor(String raw) {
+    final t = raw.toLowerCase();
+    bool has(List<String> keys) => keys.any((k) => t.contains(k));
+
+    // প্ৰশংসা / ধন্যবাদ
+    if (has([
+      'ধন্যবাদ', 'ভাল', 'সুন্দৰ', 'প্রশংসা', 'ভাল লাগে', 'বঢ়িয়া',
+      'thank', 'good', 'nice', 'great', 'awesome', 'praise',
+      'beautiful', 'wonderful',
+    ])) {
+      return 'scriptThankYou';
+    }
+
+    // সন্মান হানি
+    if (has([
+      'অপমান', 'বেয়া কথা', 'গালি', 'insult', 'abuse',
+    ])) {
+      return 'scriptBoundaryDignity';
+    }
+
+    // AI সীমা
+    if (has([
+      'তুমি মানুহ', 'তুমি মানুহ নেকি', 'are you human',
+      'তুমি ৰোবট', 'are you robot',
+    ])) {
+      return 'scriptAiBoundary';
+    }
+
+    // SAHOJOGITA ৰ পৰিচয়
+    if (has([
+      'sahojogita কি', 'sahojogita what', 'what is sahojogita',
+      'সহযোগিতা কি', 'সহযোগিতা কি',
+    ])) {
+      return 'scriptSahojogitaIntro';
+    }
+
+    // ছয় ক্ষেত্ৰ
+    if (has([
+      'দুখ', 'বেদনা', 'কষ্ট', 'সমস্যা', 'কি কৰো',
+      'sad', 'pain', 'problem', 'trouble',
+    ])) {
+      return 'scriptSixFields';
+    }
+
+    // মানসিক স্থিতি
+    if (has([
+      'মানসিক', 'মন', 'mental', 'mind', 'motion',
+    ])) {
+      return 'scriptMentalState';
+    }
+
+    // Schooling
+    if (has([
+      'schooling', 'স্কুল', 'বিদ্যালয়', 'school', 'পঢ়া',
+    ])) {
+      return 'scriptSchooling';
+    }
+
+    // College
+    if (has([
+      'college', 'মহাবিদ্যালয়', 'community college',
+    ])) {
+      return 'scriptCollege';
+    }
+
+    // জীৱন ব্যাপি শিক্ষা
+    if (has([
+      'lifelong', 'জীৱন ব্যাপি', 'শিক্ষা কেতিয়া',
+    ])) {
+      return 'scriptLifelongLearning';
+    }
+
+    // Stewardship economy
+    if (has([
+      'economy', 'অৰ্থনীতি', 'stewardship', 'অৰ্থনৈতিক',
+    ])) {
+      return 'scriptStewardshipEconomy';
+    }
+
+    // মনৰ গতি নিয়ন্ত্ৰণ
+    if (has([
+      'মন নিয়ন্ত্ৰণ', 'mind control', 'how to control',
+      'addiction', 'ব্যায়াম', 'টোপনি',
+    ])) {
+      return 'scriptMindControl';
+    }
+
+    // Power structure
+    if (has([
+      'power structure', 'শক্তি', 'governance', 'চৰকাৰ',
+      'ৰাজনীতি', 'political',
+    ])) {
+      return 'scriptPowerStructure';
+    }
+
+    // SAMATA SOLUTION
+    if (has([
+      'samata', 'সমতা', 'social marketing',
+    ])) {
+      return 'scriptSamataSolution';
+    }
+
+    // Perfect নহয়
+    if (has([
+      'perfect', 'নিখুঁত', 'ভুল', 'error', 'contradiction',
+    ])) {
+      return 'scriptNotPerfect';
+    }
+
+    return null;
   }
 
   int _phaseFor(int s) {
@@ -88,7 +217,7 @@ class ConversationEngine {
     return 'neutral';
   }
 
-  String _replyFor({required int phase, required String intent}) {
+  String _fallbackReply({required int phase, required String intent}) {
     if (phase == 1) {
       if (intent == 'cry' || intent == 'sad') {
         return 'I understand. You are not carrying this pain alone.';

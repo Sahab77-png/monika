@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:monika/core/constants/app_strings.dart';
+import 'package:monika/core/localization/app_locale.dart';
 import 'package:monika/core/theme/app_theme.dart';
 import 'package:monika/presentation/screens/onboarding_screen.dart';
 import 'package:monika/presentation/widgets/character_avatar.dart';
@@ -17,14 +18,20 @@ class FarewellScreen extends StatefulWidget {
 class _FarewellScreenState extends State<FarewellScreen> {
   final TextEditingController _feedbackController = TextEditingController();
   double _trustRating = 3.0;
-  String _selectedAction = 'আজি কাৰোবাক ফোন কৰিম';
+  late String _selectedAction;
 
-  final List<String> _realWorldActions = [
-    'আজি কাৰোবাক ফোন কৰিম',
-    'কাৰোবাৰ কথা মন দি শুনিম',
-    'কাকোবাক এটা সৰু সহায় কৰিম',
-    'নিজৰ বাবে অলপ সময় উলিয়াম',
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _selectedAction = AppLocale.t('realAction1');
+  }
+
+  List<String> get _realWorldActions => [
+        AppLocale.t('realAction1'),
+        AppLocale.t('realAction2'),
+        AppLocale.t('realAction3'),
+        AppLocale.t('realAction4'),
+      ];
 
   @override
   void dispose() {
@@ -38,12 +45,12 @@ class _FarewellScreenState extends State<FarewellScreen> {
 MONIKA APP FEEDBACK
 Basic Trust Rating: ${_trustRating.toStringAsFixed(1)}/5.0
 Real-world action chosen: $_selectedAction
-Feedback/Critique: ${feedbackText.isEmpty ? '(কোনো মন্তব্য নাই)' : feedbackText}
+Feedback/Critique: ${feedbackText.isEmpty ? AppLocale.t('noComment') : feedbackText}
 ''';
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Feedback কপি হৈছে। ইয়াক Sahoyogita/SAMATA লৈ পঠিয়াব পাৰে।'),
+      SnackBar(
+        content: Text(AppLocale.t('copiedFeedbackMessage')),
       ),
     );
   }
@@ -56,48 +63,49 @@ Feedback/Critique: ${feedbackText.isEmpty ? '(কোনো মন্তব্য
 
   @override
   Widget build(BuildContext context) {
+    final actions = _realWorldActions;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppStrings.farewellAppBarTitle),
+        title: Text(AppLocale.t('farewellAppBarTitle')),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            const Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 CharacterAvatar(sender: AppStrings.senderMonika, radius: 28),
               ],
             ),
             const SizedBox(height: 16),
-            const Text(
-              AppStrings.farewellThanksTitle,
+            Text(
+              AppLocale.t('farewellThanksTitle'),
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.primaryColor,
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              AppStrings.farewellMonika1,
+            Text(
+              AppLocale.t('farewellMonika1'),
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, height: 1.5),
+              style: const TextStyle(fontSize: 15, height: 1.5),
             ),
             const SizedBox(height: 8),
-            const Text(
-              AppStrings.farewellMonika2,
+            Text(
+              AppLocale.t('farewellMonika2'),
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, height: 1.5),
+              style: const TextStyle(fontSize: 15, height: 1.5),
             ),
             const SizedBox(height: 8),
-            const Text(
-              AppStrings.farewellMonika3,
+            Text(
+              AppLocale.t('farewellMonika3'),
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 14,
                 color: AppTheme.primaryColor,
                 fontWeight: FontWeight.w600,
@@ -106,15 +114,15 @@ Feedback/Critique: ${feedbackText.isEmpty ? '(কোনো মন্তব্য
             const SizedBox(height: 24),
             const Divider(),
             const SizedBox(height: 12),
-            const Text(
-              AppStrings.realWorldPrompt,
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            Text(
+              AppLocale.t('realWorldPrompt'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _realWorldActions.map((action) {
+              children: actions.map((action) {
                 final selected = _selectedAction == action;
                 return ChoiceChip(
                   label: Text(action),
@@ -126,7 +134,7 @@ Feedback/Critique: ${feedbackText.isEmpty ? '(কোনো মন্তব্য
             ),
             const SizedBox(height: 20),
             Text(
-              '${AppStrings.trustRatingLabel} (${_trustRating.toStringAsFixed(1)} / 5)',
+              '${AppLocale.t('trustRatingLabel')} (${_trustRating.toStringAsFixed(1)} / 5)',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             Slider(
@@ -138,16 +146,16 @@ Feedback/Critique: ${feedbackText.isEmpty ? '(কোনো মন্তব্য
               onChanged: (v) => setState(() => _trustRating = v),
             ),
             const SizedBox(height: 8),
-            const Text(
-              AppStrings.feedbackPrompt,
-              style: TextStyle(fontWeight: FontWeight.w600),
+            Text(
+              AppLocale.t('feedbackPrompt'),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _feedbackController,
               maxLines: 4,
               decoration: InputDecoration(
-                hintText: AppStrings.feedbackHint,
+                hintText: AppLocale.t('feedbackHint'),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -157,19 +165,19 @@ Feedback/Critique: ${feedbackText.isEmpty ? '(কোনো মন্তব্য
             ElevatedButton.icon(
               onPressed: _copyFeedback,
               icon: const Icon(Icons.copy),
-              label: const Text(AppStrings.copyFeedback),
+              label: Text(AppLocale.t('copyFeedback')),
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _restart,
               icon: const Icon(Icons.refresh),
-              label: const Text(AppStrings.restartButton),
+              label: Text(AppLocale.t('restartButton')),
             ),
             const SizedBox(height: 24),
-            const Text(
-              AppStrings.sahoyogitaConnectNote,
+            Text(
+              AppLocale.t('sahoyogitaConnectNote'),
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: Colors.black54),
+              style: const TextStyle(fontSize: 13, color: Colors.black54),
             ),
           ],
         ),

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:monika/core/constants/app_strings.dart';
+import 'package:monika/core/localization/app_locale.dart';
 import 'package:monika/core/theme/app_theme.dart';
 import 'package:monika/presentation/screens/conversation_screen.dart';
 
@@ -15,12 +15,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentPage = 0;
 
   final List<Map<String, String>> _pages = [
-    {'letter': 'M', 'meaning': AppStrings.acronymM},
-    {'letter': 'O', 'meaning': AppStrings.acronymO},
-    {'letter': 'N', 'meaning': AppStrings.acronymN},
-    {'letter': 'I', 'meaning': AppStrings.acronymI},
-    {'letter': 'K', 'meaning': AppStrings.acronymK},
-    {'letter': 'A', 'meaning': AppStrings.acronymA},
+    {'letter': 'M', 'key': 'acronymM'},
+    {'letter': 'O', 'key': 'acronymO'},
+    {'letter': 'N', 'key': 'acronymN'},
+    {'letter': 'I', 'key': 'acronymI'},
+    {'letter': 'K', 'key': 'acronymK'},
+    {'letter': 'A', 'key': 'acronymA'},
   ];
 
   @override
@@ -72,7 +72,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             const SizedBox(height: 24),
             Text(
-              data['meaning']!,
+              AppLocale.t(data['key']!),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 18, height: 1.6),
             ),
@@ -89,10 +89,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('👨‍👩‍👧', style: TextStyle(fontSize: 72)),
+            const Text('👩', style: TextStyle(fontSize: 72)),
             const SizedBox(height: 16),
             Text(
-              AppStrings.welcomeTitle,
+              AppLocale.t('welcomeTitle'),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 24,
@@ -102,13 +102,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              AppStrings.welcomeSubtitle,
+              AppLocale.t('welcomeSubtitle'),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 16, height: 1.5),
             ),
             const SizedBox(height: 8),
             Text(
-              AppStrings.welcomeQuestion,
+              AppLocale.t('welcomeQuestion'),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 16, height: 1.5),
             ),
@@ -131,7 +131,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeInOut,
               ),
-              child: const Text(AppStrings.previousButton),
+              child: Text(AppLocale.t('previousButton')),
             )
           else
             const SizedBox(width: 64),
@@ -151,12 +151,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               }
             },
             child: Text(isLast
-                ? AppStrings.startConversation
-                : AppStrings.continueButton),
+                ? AppLocale.t('startConversation')
+                : AppLocale.t('continueButton')),
           ),
         ],
       ),
     );
   }
 }
-
