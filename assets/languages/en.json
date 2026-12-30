@@ -41,6 +41,19 @@
   "stop": "Stop",
   "copiedFeedbackMessage": "Feedback copied. You can send it to Sahoyogita/SAMATA.",
 
+  "welcomeTitle": "Welcome to Cooperation",
+  "welcomeSubtitle": "May every human life be dignified — that is our goal",
+  "welcomeQuestion": "Tell us, how can we support you?",
+  "signatureMonika": "— Monika, with a smile 🌸",
+  "noComment": "(no comment)",
+
+  "acronymM": "Meaningful connection",
+  "acronymO": "Observe Sahojogita to flourish dignity",
+  "acronymN": "Noiseless information / knowledge / Joy",
+  "acronymI": "Intensive care for friction policies to transform limbic tendencies to creativity and Sahojogita",
+  "acronymK": "Knowledge / Experience → practical use → Resources → Advance Knowledge / Experience → practical use → more resources + more knowledge / experience → practical use → ...",
+  "acronymA": "Allowed dignity to everyone for connected people practically, not only digitally",
+
   "scriptGreeting": "Hello, I am Monika. Please tell me — how can I support you?",
   "scriptThankYou": "Thank you, that's very kind. Tell me, how can I support you?",
   "scriptBoundaryDignity": "Sorry, I cannot speak on any matter that harms your dignity.",

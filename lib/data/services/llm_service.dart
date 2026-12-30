@@ -15,7 +15,12 @@ class LlmService {
   static const String _endpoint =
       'https://openrouter.ai/api/v1/chat/completions';
 
-  static const String _model = 'openrouter/free';
+  // Fallback model list — first successful one wins.
+  static const List<String> _models = [
+    'google/gemma-3-27b-it:free',
+    'nvidia/nemotron-3-ultra-550b-a55b:free',
+    'openrouter/free',
+  ];
 
   Future<LlmResult?> getReply({
     required List<Map<String, String>> history,
@@ -32,6 +37,20 @@ class LlmService {
       ...history,
     ];
 
+    for (final model in _models) {
+      final result = await _tryModel(
+        model: model,
+        messages: messages,
+      );
+      if (result != null) return result;
+    }
+    return null;
+  }
+
+  Future<LlmResult?> _tryModel({
+    required String model,
+    required List<Map<String, String>> messages,
+  }) async {
     try {
       final res = await http
           .post(
@@ -43,17 +62,48 @@ class LlmService {
               'X-Title': 'Monika',
             },
             body: jsonEncode({
-              'model': _model,
+              'model': model,
               'messages': messages,
               'temperature': 0.75,
               'max_tokens': 260,
             }),
           )
-          .timeout(const Duration(seconds: 14));
+          .timeout(const Duration(seconds: 25));
+
+      // Rate limit / server error: brief retry once
+      if (res.statusCode == 429 || res.statusCode >= 500) {
+        await Future.delayed(const Duration(seconds: 2));
+        final retry = await http
+            .post(
+              Uri.parse(_endpoint),
+              headers: {
+                'Authorization': 'Bearer $_apiKey',
+                'Content-Type': 'application/json',
+                'HTTP-Referer': 'https://sahojogita-monika.pages.dev',
+                'X-Title': 'Monika',
+              },
+              body: jsonEncode({
+                'model': model,
+                'messages': messages,
+                'temperature': 0.75,
+                'max_tokens': 260,
+              }),
+            )
+            .timeout(const Duration(seconds: 25));
+        if (retry.statusCode != 200) return null;
+        return _parseResponse(retry.body);
+      }
 
       if (res.statusCode != 200) return null;
+      return _parseResponse(res.body);
+    } catch (_) {
+      return null;
+    }
+  }
 
-      final data = jsonDecode(res.body);
+  LlmResult? _parseResponse(String body) {
+    try {
+      final data = jsonDecode(body);
       final content = data['choices'][0]['message']['content'] as String?;
       if (content == null || content.trim().isEmpty) return null;
 
@@ -70,12 +120,18 @@ class LlmService {
   }
 
   String _extractJson(String s) {
-    final start = s.indexOf('{');
-    final end = s.lastIndexOf('}');
+    // Remove markdown code fences if present
+    final cleaned = s
+        .replaceAll('```json', '')
+        .replaceAll('```', '')
+        .trim();
+
+    final start = cleaned.indexOf('{');
+    final end = cleaned.lastIndexOf('}');
     if (start != -1 && end != -1 && end > start) {
-      return s.substring(start, end + 1);
+      return cleaned.substring(start, end + 1);
     }
-    return s;
+    return cleaned;
   }
 
   String _phasePrompt(int elapsed) {

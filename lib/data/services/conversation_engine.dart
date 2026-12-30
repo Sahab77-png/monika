@@ -12,6 +12,7 @@ class AiReply {
 
 class ConversationEngine {
   final LlmService _llm = LlmService();
+  int _fallbackCounter = 0;
 
   Future<List<AiReply>> respond({
     required List<Message> history,
@@ -218,18 +219,40 @@ class ConversationEngine {
   }
 
   String _fallbackReply({required int phase, required String intent}) {
+    _fallbackCounter++;
+
     if (phase == 1) {
       if (intent == 'cry' || intent == 'sad') {
-        return 'I understand. You are not carrying this pain alone.';
+        final options = [
+          'I understand. You are not carrying this pain alone.',
+          'That sounds heavy. I am here to listen.',
+          'Thank you for sharing. You are not alone in this.',
+        ];
+        return options[_fallbackCounter % options.length];
       }
       if (intent == 'angry') {
-        return 'Your anger is natural. You can share what you feel.';
+        final options = [
+          'Your anger is natural. You can share what you feel.',
+          'It is okay to feel angry. Tell me what happened.',
+        ];
+        return options[_fallbackCounter % options.length];
       }
       if (intent == 'silent') {
-        return 'No worries. I can wait.';
+        final options = [
+          'No worries. I can wait.',
+          'Take your time. I am here.',
+        ];
+        return options[_fallbackCounter % options.length];
       }
-      return 'How are you feeling today? You can share a little.';
+      final options = [
+        'How are you feeling today? You can share a little.',
+        'Tell me a little about your day.',
+        'What is on your mind right now?',
+        'You can share anything — I am listening.',
+      ];
+      return options[_fallbackCounter % options.length];
     }
+
     if (phase == 2) {
       if (intent == 'cry' || intent == 'sad') {
         return 'This is not easy. You are not alone; you have already done a lot.';
@@ -242,6 +265,7 @@ class ConversationEngine {
       }
       return 'You have already done a lot. Is there someone who can help you? What is one small step?';
     }
+
     if (phase == 3) {
       if (intent == 'happy') {
         return 'That is beautiful! Hold on to that joy.';
@@ -251,6 +275,7 @@ class ConversationEngine {
       }
       return 'Was there a moment in your life when you felt truly happy?';
     }
+
     if (phase == 4) {
       if (intent == 'sad' || intent == 'cry') {
         return 'Wherever you are, your dignity is intact. Do one small good thing for yourself today.';
@@ -260,6 +285,7 @@ class ConversationEngine {
       }
       return 'You are dignified. Your life has value. What will you do today to feel dignified?';
     }
+
     return 'We have developed SAHOJOGITA SOCIAL SYSTEM and SAMATA SOLUTION so that you can live a dignified life. Critique, correct, suggest, and implement. Sahoyogita is a social media app to promote this. May every human life be dignified.';
   }
 }
