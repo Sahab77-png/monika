@@ -7,7 +7,7 @@ import 'package:monika/core/theme/app_theme.dart';
 import 'package:monika/data/models/message.dart';
 import 'package:monika/data/services/conversation_engine.dart';
 import 'package:monika/presentation/screens/farewell_screen.dart';
-import 'package:monika/presentation/widgets/character_avatar.dart';
+import 'package:monika/presentation/widgets/monika_avatar.dart';
 
 class ConversationScreen extends StatefulWidget {
   const ConversationScreen({super.key});
@@ -29,6 +29,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
   bool _voiceEnabled = true;
   bool _ttsReady = false;
 
+  MonikaMood _monikaMood = MonikaMood.idle;
+
   @override
   void initState() {
     super.initState();
@@ -43,6 +45,28 @@ class _ConversationScreenState extends State<ConversationScreen> {
       await _tts.setSpeechRate(0.45);
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.2);
+
+      _tts.setStartHandler(() {
+        if (mounted) {
+          setState(() => _monikaMood = MonikaMood.happy);
+        }
+      });
+      _tts.setCompletionHandler(() {
+        if (mounted && _isActive) {
+          setState(() => _monikaMood = MonikaMood.idle);
+        }
+      });
+      _tts.setCancelHandler(() {
+        if (mounted && _isActive) {
+          setState(() => _monikaMood = MonikaMood.idle);
+        }
+      });
+      _tts.setErrorHandler((_) {
+        if (mounted && _isActive) {
+          setState(() => _monikaMood = MonikaMood.idle);
+        }
+      });
+
       _ttsReady = true;
     } catch (_) {
       try {
@@ -62,22 +86,6 @@ class _ConversationScreenState extends State<ConversationScreen> {
         return 'bn-IN';
       case 'hi':
         return 'hi-IN';
-      case 'ar':
-        return 'ar-SA';
-      case 'ml':
-        return 'ml-IN';
-      case 'sv':
-        return 'sv-SE';
-      case 'sw':
-        return 'sw-KE';
-      case 'ru':
-        return 'ru-RU';
-      case 'fr':
-        return 'fr-FR';
-      case 'ur':
-        return 'ur-PK';
-      case 'es':
-        return 'es-ES';
       default:
         return 'en-US';
     }
@@ -129,7 +137,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
     if (text.isEmpty || !_isActive || _isAiTyping) return;
 
     _addMessage(AppStrings.senderUser, text);
-    setState(() => _isAiTyping = true);
+    setState(() {
+      _isAiTyping = true;
+      _monikaMood = MonikaMood.listening;
+    });
 
     final elapsed = 20 * 60 - _remainingSeconds;
     final replies = await _engine.respond(
@@ -141,7 +152,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
     if (!mounted || !_isActive) return;
 
     _addMessage(replies[0].sender, replies[0].text);
-    if (mounted) setState(() => _isAiTyping = false);
+    if (mounted) {
+      setState(() {
+        _isAiTyping = false;
+        _monikaMood = MonikaMood.happy;
+      });
+    }
   }
 
   void _send() {
@@ -156,6 +172,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     setState(() {
       _isActive = false;
       _isAiTyping = false;
+      _monikaMood = MonikaMood.dancing;
     });
 
     _addMessage(AppStrings.senderMonika, AppLocale.t('farewellMonika1'));
@@ -227,6 +244,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
       ),
       body: Column(
         children: [
+          // মনিকাৰ এনিমেটেড Avatar (mood অনুসৰি)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Center(
+              child: MonikaAvatar(
+                mood: _monikaMood,
+                size: 120,
+              ),
+            ),
+          ),
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
@@ -247,7 +274,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Row(
         children: [
-          const CharacterAvatar(sender: AppStrings.senderMonika, radius: 14),
+          MonikaAvatar(mood: _monikaMood, size: 28),
           const SizedBox(width: 8),
           Text(
             AppLocale.t('typingIndicator'),
@@ -324,7 +351,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (!isUser) ...[
-          CharacterAvatar(sender: m.sender, radius: 16),
+          MonikaAvatar(mood: _monikaMood, size: 32),
           const SizedBox(width: 8),
         ],
         bubble,
@@ -350,6 +377,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 filled: true,
                 fillColor: AppTheme.backgroundColor,
               ),
+              onChanged: (_) {
+                if (_monikaMood != MonikaMood.listening && _isActive) {
+                  setState(() => _monikaMood = MonikaMood.listening);
+                }
+              },
               onSubmitted: (_) => _send(),
             ),
           ),

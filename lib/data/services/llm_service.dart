@@ -10,16 +10,17 @@ class LlmResult {
 
 class LlmService {
   static const String _apiKey =
-      String.fromEnvironment('OPENROUTER_API_KEY', defaultValue: '');
+      String.fromEnvironment('GEMINI_API_KEY', defaultValue: '');
 
+  // Gemini OpenAI-compatible endpoint
   static const String _endpoint =
-      'https://openrouter.ai/api/v1/chat/completions';
+      'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 
   // Fallback model list — first successful one wins.
   static const List<String> _models = [
-    'google/gemma-3-27b-it:free',
-    'nvidia/nemotron-3-ultra-550b-a55b:free',
-    'openrouter/free',
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash',
   ];
 
   Future<LlmResult?> getReply({
@@ -58,8 +59,6 @@ class LlmService {
             headers: {
               'Authorization': 'Bearer $_apiKey',
               'Content-Type': 'application/json',
-              'HTTP-Referer': 'https://sahojogita-monika.pages.dev',
-              'X-Title': 'Monika',
             },
             body: jsonEncode({
               'model': model,
@@ -79,8 +78,6 @@ class LlmService {
               headers: {
                 'Authorization': 'Bearer $_apiKey',
                 'Content-Type': 'application/json',
-                'HTTP-Referer': 'https://sahojogita-monika.pages.dev',
-                'X-Title': 'Monika',
               },
               body: jsonEncode({
                 'model': model,
